@@ -1,0 +1,599 @@
+# IGMH Lab Results Mock API
+
+A mock API server that simulates the IGMH ePortal Lab Results system for testing and development purposes.
+
+## 📋 Table of Contents
+
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Running the Server](#running-the-server)
+- [API Documentation](#api-documentation)
+- [Test Data](#test-data)
+- [Usage Examples](#usage-examples)
+- [Error Codes](#error-codes)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+
+## ✨ Features
+
+- **Token-based Authentication**: Simulates the actual ePortal authentication flow
+- **Complete API Coverage**: All three main endpoints implemented
+- **Realistic Test Data**: Multiple patients with various lab report types
+- **Pagination Support**: Proper pagination structure for list endpoints
+- **Error Handling**: Comprehensive error responses matching production API
+- **CORS Enabled**: Ready for frontend integration
+- **Health Check**: Monitor API status
+
+## 📦 Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Node.js** (version 14.x or higher)
+- **npm** (comes with Node.js)
+
+To check if you have Node.js and npm installed:
+
+```bash
+node --version
+npm --version
+```
+
+## 🚀 Installation
+
+### 1. Clone or Download the Repository
+
+```bash
+git clone https://github.com/yourusername/igmh-lab-mock-api.git
+cd igmh-lab-mock-api
+```
+
+Or download and extract the ZIP file.
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+This will install the required packages:
+- `express` - Web framework
+- `cors` - Enable Cross-Origin Resource Sharing
+
+### 3. Create package.json (if not exists)
+
+If you don't have a `package.json` file, create one:
+
+```bash
+npm init -y
+```
+
+Then add the dependencies:
+
+```bash
+npm install express cors
+```
+
+## 🏃 Running the Server
+
+### Start the Server
+
+```bash
+node server.js
+```
+
+Or if you want auto-restart on file changes (requires nodemon):
+
+```bash
+npm install -g nodemon
+nodemon server.js
+```
+
+### Server Output
+
+You should see:
+
+```
+🏥 IGMH Lab Mock API server running at http://localhost:3000
+📚 API documentation available at http://localhost:3000
+✅ Health check: http://localhost:3000/health
+```
+
+The API is now running at `http://localhost:3000`
+
+## 📖 API Documentation
+
+### Base URL
+
+```
+http://localhost:3000
+```
+
+### Endpoints
+
+#### 1. Generate Access Token
+
+**Endpoint:** `POST /generate-token`
+
+**Description:** Authenticates a user and returns an access token.
+
+**Headers:**
+```
+Content-Type: application/json
+```
+
+**Request Body:**
+```json
+{
+  "username": "testuser",
+  "password": "password123"
+}
+```
+
+**Success Response (200 OK):**
+```json
+{
+  "access_token": "1|abc123def456...",
+  "token_type": "Bearer",
+  "expires_at": "2025-07-22T10:04:48.538000Z"
+}
+```
+
+**Error Response (401 Unauthorized):**
+```json
+{
+  "error": "Unauthorized",
+  "message": "Invalid credentials"
+}
+```
+
+---
+
+#### 2. Get Lab Reports List
+
+**Endpoint:** `GET /api/lab-results/get-list`
+
+**Description:** Returns a paginated list of lab reports for a patient.
+
+**Headers:**
+```
+Authorization: Bearer {your_access_token}
+Accept: application/json
+```
+
+**Query Parameters:**
+- `identity_number` (required): Patient's ID or passport number
+- `per_page` (optional): Number of results per page (default: 15)
+
+**Example Request:**
+```
+GET /api/lab-results/get-list?identity_number=A999999&per_page=15
+```
+
+**Success Response (200 OK):**
+```json
+{
+  "current_page": 1,
+  "data": [
+    {
+      "rn": "1",
+      "visit_id": "IP-2023-001",
+      "collected_date": "2023-07-25 11:43"
+    },
+    {
+      "rn": "2",
+      "visit_id": "OP-2022-045",
+      "collected_date": "2022-10-02 12:10"
+    }
+  ],
+  "first_page_url": "http://localhost:3000/api/lab-results/get-list?page=1",
+  "from": 1,
+  "last_page": 1,
+  "last_page_url": "http://localhost:3000/api/lab-results/get-list?page=1",
+  "links": [...],
+  "next_page_url": null,
+  "path": "http://localhost:3000/api/lab-results/get-list",
+  "per_page": 15,
+  "prev_page_url": null,
+  "to": 4,
+  "total": 4
+}
+```
+
+---
+
+#### 3. Get Detailed Lab Report
+
+**Endpoint:** `GET /api/lab-results/get-report`
+
+**Description:** Returns detailed results for a specific lab report.
+
+**Headers:**
+```
+Authorization: Bearer {your_access_token}
+Accept: application/json
+```
+
+**Query Parameters:**
+- `identity_number` (required): Patient's ID or passport number
+- `collected_at` (required): Sample collection date in format `Y-m-d H:i`
+
+**Example Request:**
+```
+GET /api/lab-results/get-report?identity_number=A999999&collected_at=2023-07-25 11:43
+```
+
+**Success Response (200 OK):**
+```json
+{
+  "visit_no": "IP-2023-001",
+  "visit_type": "Inpatient",
+  "sample_date": "2023-07-25 11:43",
+  "completed_on": "2023-07-25 15:30",
+  "completed_by": "Dr. Ahmed Hassan",
+  "patient": {
+    "patient_id": "IGMH0000000001",
+    "name": "Test Patient One",
+    "dob": "2000-12-01",
+    "gender": "MALE",
+    "national_id": "A999999",
+    "passport_no": null
+  },
+  "investigations": [...]
+}
+```
+
+---
+
+#### 4. Health Check
+
+**Endpoint:** `GET /health`
+
+**Description:** Check if the API is running.
+
+**Response:**
+```json
+{
+  "status": "OK",
+  "message": "IGMH Lab Mock API is running",
+  "timestamp": "2024-01-15T10:30:00.000Z"
+}
+```
+
+## 🧪 Test Data
+
+### Test User Credentials
+
+| Username | Password |
+|----------|----------|
+| testuser | password123 |
+| admin | admin123 |
+| doctor1 | doctor123 |
+
+### Test Patient Identity Numbers
+
+| Identity Number | Number of Reports | Description |
+|-----------------|-------------------|-------------|
+| A999999 | 4 | Test Patient One - Multiple report types |
+| A123456 | 2 | Test Patient Two - Lipid profile |
+| A654321 | 1 | Test Patient Three - Single report |
+| B777888 | 2 | Test Patient Four - Passport number |
+
+### Available Collection Dates
+
+For `identity_number=A999999`:
+- `2023-07-25 11:43` - Complete Blood Count
+- `2022-10-02 12:10` - Liver Function Test
+- `2023-01-20 12:15` - Blood Glucose & HbA1c
+- `2023-05-10 09:30` - Urine Culture & Sensitivity
+
+For `identity_number=A123456`:
+- `2023-06-15 14:20` - Lipid Profile
+
+## 💡 Usage Examples
+
+### Example 1: Full Workflow with cURL
+
+**Step 1: Generate Token**
+
+```bash
+curl -X POST http://localhost:3000/generate-token \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}'
+```
+
+**Step 2: Save the Token**
+
+```bash
+TOKEN="1|your_generated_token_here"
+```
+
+**Step 3: Get Lab Reports List**
+
+```bash
+curl -X GET "http://localhost:3000/api/lab-results/get-list?identity_number=A999999" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+**Step 4: Get Detailed Report**
+
+```bash
+curl -X GET "http://localhost:3000/api/lab-results/get-report?identity_number=A999999&collected_at=2023-07-25%2011:43" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+### Example 2: JavaScript/Fetch
+
+```javascript
+// Step 1: Generate Token
+const tokenResponse = await fetch('http://localhost:3000/generate-token', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    username: 'testuser',
+    password: 'password123'
+  })
+});
+
+const { access_token } = await tokenResponse.json();
+
+// Step 2: Get Lab Reports List
+const listResponse = await fetch(
+  'http://localhost:3000/api/lab-results/get-list?identity_number=A999999',
+  {
+    headers: {
+      'Authorization': `Bearer ${access_token}`,
+      'Accept': 'application/json'
+    }
+  }
+);
+
+const reportsList = await listResponse.json();
+console.log(reportsList);
+
+// Step 3: Get Detailed Report
+const reportResponse = await fetch(
+  'http://localhost:3000/api/lab-results/get-report?identity_number=A999999&collected_at=2023-07-25 11:43',
+  {
+    headers: {
+      'Authorization': `Bearer ${access_token}`,
+      'Accept': 'application/json'
+    }
+  }
+);
+
+const detailedReport = await reportResponse.json();
+console.log(detailedReport);
+```
+
+### Example 3: Python/Requests
+
+```python
+import requests
+
+BASE_URL = "http://localhost:3000"
+
+# Step 1: Generate Token
+token_response = requests.post(
+    f"{BASE_URL}/generate-token",
+    json={
+        "username": "testuser",
+        "password": "password123"
+    }
+)
+token = token_response.json()["access_token"]
+
+# Step 2: Get Lab Reports List
+headers = {
+    "Authorization": f"Bearer {token}",
+    "Accept": "application/json"
+}
+
+list_response = requests.get(
+    f"{BASE_URL}/api/lab-results/get-list",
+    headers=headers,
+    params={"identity_number": "A999999"}
+)
+print(list_response.json())
+
+# Step 3: Get Detailed Report
+report_response = requests.get(
+    f"{BASE_URL}/api/lab-results/get-report",
+    headers=headers,
+    params={
+        "identity_number": "A999999",
+        "collected_at": "2023-07-25 11:43"
+    }
+)
+print(report_response.json())
+```
+
+## ⚠️ Error Codes
+
+| Status Code | Error | Description |
+|-------------|-------|-------------|
+| 400 | Bad Request | Malformed request |
+| 401 | Unauthorized | Invalid credentials or missing/expired token |
+| 403 | Forbidden | Access denied |
+| 404 | Not Found | Resource not found |
+| 422 | Unprocessable Content | Missing required parameters |
+| 500 | Internal Server Error | Server error |
+
+### Example Error Responses
+
+**401 Unauthorized:**
+```json
+{
+  "error": "Unauthorized",
+  "message": "Invalid or expired token"
+}
+```
+
+**404 Not Found:**
+```json
+{
+  "error": "Not Found",
+  "message": "No reports found for this identity number"
+}
+```
+
+**422 Unprocessable Content:**
+```json
+{
+  "error": "Unprocessable Content",
+  "message": "identity_number is required"
+}
+```
+
+## 📁 Project Structure
+
+```
+igmh-lab-mock-api/
+├── server.js           # Main application file
+├── package.json        # Project dependencies
+├── package-lock.json   # Locked versions
+├── README.md          # This file
+└── .gitignore         # Git ignore rules
+```
+
+## 🔧 Configuration
+
+### Changing the Port
+
+Edit `server.js`:
+
+```javascript
+const PORT = 3000; // Change to your desired port
+```
+
+### Adding More Test Data
+
+Edit the `labReports` and `reportDetails` objects in `server.js`:
+
+```javascript
+const labReports = {
+  'YOUR_ID': [
+    { rn: "1", visit_id: "...", collected_date: "..." }
+  ]
+};
+```
+
+### Token Expiration
+
+Default token expiration is 8 months. To change:
+
+```javascript
+expiresAt.setMonth(expiresAt.getMonth() + 8); // Change 8 to desired months
+```
+
+## 🐛 Troubleshooting
+
+### Port Already in Use
+
+If port 3000 is already in use:
+
+```bash
+# Find process using port 3000 (macOS/Linux)
+lsof -i :3000
+
+# Kill the process
+kill -9 <PID>
+
+# Or change the port in server.js
+```
+
+### CORS Issues
+
+If you encounter CORS errors, ensure the frontend is making requests to the correct URL and the server has CORS enabled (already configured).
+
+### Token Not Working
+
+- Ensure you're including the full `Bearer {token}` in the Authorization header
+- Check that the token hasn't expired (8 months default)
+- Verify you're using the exact token returned from `/generate-token`
+
+## 🚀 Deployment
+
+### Deploy to Production Server
+
+1. Install Node.js on your server
+2. Clone the repository
+3. Install dependencies: `npm install`
+4. Use PM2 for process management:
+
+```bash
+npm install -g pm2
+pm2 start server.js --name igmh-lab-api
+pm2 save
+pm2 startup
+```
+
+### Environment Variables
+
+For production, use environment variables:
+
+```javascript
+const PORT = process.env.PORT || 3000;
+```
+
+Run with:
+```bash
+PORT=8080 node server.js
+```
+
+## 📝 Development
+
+### Adding New Endpoints
+
+Add new routes in `server.js`:
+
+```javascript
+app.get('/your-endpoint', verifyToken, (req, res) => {
+  // Your logic here
+  res.json({ data: "your response" });
+});
+```
+
+### Logging
+
+For development, add logging:
+
+```javascript
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.path}`);
+  next();
+});
+```
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Commit changes: `git commit -am 'Add feature'`
+4. Push to branch: `git push origin feature-name`
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 📞 Support
+
+For issues or questions:
+- Create an issue on GitHub
+- Contact: your-email@example.com
+
+## 🙏 Acknowledgments
+
+- Based on IGMH ePortal API specification
+- Built with Express.js and Node.js
+
+---
+
+**Note:** This is a mock API for testing purposes only. Do not use in production with real patient data.

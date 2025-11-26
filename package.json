@@ -1,0 +1,40 @@
+{
+  "name": "igmh-lab-mock-api",
+  "version": "1.0.0",
+  "description": "Mock API server for IGMH ePortal Lab Results system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "igmh",
+    "lab",
+    "mock",
+    "api",
+    "eportal",
+    "healthcare"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/igmh-lab-mock-api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/igmh-lab-mock-api/issues"
+  },
+  "homepage": "https://github.com/yourusername/igmh-lab-mock-api#readme"
+}
